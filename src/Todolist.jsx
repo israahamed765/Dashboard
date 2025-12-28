@@ -7,12 +7,12 @@ function TodoList() {
     const trimmed = newTask.trim();
     if (!trimmed) return;
     const newId = Date.now();
-    setTasks((prev) => [...prev, { key:newId , text:trimmed }]);
-    setNewTask("");//يجعل الحقل فارغ بعد اضافة المهمة الجديدة
+    setTasks((prev) => [...prev, { key: newId, text: trimmed }]);
+    setNewTask(""); //يجعل الحقل فارغ بعد اضافة المهمة الجديدة
   };
 
   return (
-    <div className="max-w-md mx-auto p-4  text-left">
+    <div className="max-w-md mx-auto p-4 bg-white shadow-lg rounded-lg text-left dark:bg-gray-800 dark:text-gray-100">
       <h1 className="text-xl font-semibold">Add Task to list</h1>
       <div className="flex gap-2">
         <input
@@ -21,7 +21,6 @@ function TodoList() {
           placeholder="Add Task"
           value={newTask}
           onChange={(e) => setNewTask(e.target.value)}
-         
         />
         <button
           className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
