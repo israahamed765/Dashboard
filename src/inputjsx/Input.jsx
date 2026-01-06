@@ -1,196 +1,198 @@
 import React, { useState, useEffect } from "react";
 
 const Input = () => {
-  // حالات التنقل بين الصفحات (login, signup, dashboard)
-  const [view, setView] = useState("login");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
-
-  // حالات المدخلات
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
+  // للبيانات التسجيل
+  const [forminput, setforminput] = useState({
+    nameinput: "",
+    emailinput: "",
+    passwordinput: "",
   });
-  const [error, setError] = useState("");
+  // لتسجيل الاخطاء
+  const [error, seterror] = useState("");
+  const [login, setlogin] = useState(true);
+  const [view, setview] = useState("login");
+  const [scssfoliy, setscssfoliy] = useState(""); //تخزين بيانات المستخدم فيها
 
-  // 1. منطق إنشاء الحساب (Sign Up)
-  const handleSignUp = (e) => {
+  // بيانات انشاء حساب كيفية حفظ البيانات
+  const hadeloutlogin = (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.password) {
-      setError("يرجى ملء جميع الحقول");
+    if (
+      !forminput.nameinput ||
+      !forminput.emailinput ||
+      !forminput.passwordinput
+    ) {
+      seterror("ارجو منك تعبأ كل البيانات");
       return;
     }
-    // حفظ بيانات المستخدم الجديد في المتصفح
-    localStorage.setItem("registered_user", JSON.stringify(formData));
+    localStorage.setItem(" datainput ", JSON.stringify(forminput));
+    setview("login");
     alert("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.");
-    setView("login");
-    setError("");
+    seterror("");
   };
 
-  // 2. منطق تسجيل الدخول (Login)
-  const handleLogin = (e) => {
+  // بيانات تسجيل الدخول
+  const hadellogin = (e) => {
     e.preventDefault();
-    const savedUser = JSON.parse(localStorage.getItem("registered_user"));
-
+    const datasave = JSON.parse(localStorage.getItem("datainput"));
     if (
-      savedUser &&
-      savedUser.email === formData.email &&
-      savedUser.password === formData.password
+      datasave &&
+      datasave.emailinput === forminput.emailinput &&
+      datasave.passwordinput === forminput.passwordinput
     ) {
-      localStorage.setItem("session_active", JSON.stringify(savedUser));
-      setCurrentUser(savedUser);
-      setIsLoggedIn(true);
-      setError("");
+      localStorage.setItem("scssfoly", JSON.stringify(datasave));
+      seterror("");
+      setlogin(true);
+      setscssfoliy(datasave);
     } else {
-      setError("البيانات غير متطابقة أو الحساب غير موجود");
+      seterror("البيانات غير متطابقة أو الحساب غير موجود");
     }
   };
 
-  // 3. تسجيل الخروج
-  const handleLogout = () => {
-    localStorage.removeItem("session_active");
-    setIsLoggedIn(false);
-    setCurrentUser(null);
-    setView("login");
-  };
+  //بيانات تسجيل الخروج
+  // const hadellogout = () => {
+  //   localStorage.removeItem("scssfoly");
+  //   setview("login");
+  //   setlogin(false);
+  //   setscssfoliy(null);
+  // };
 
-  // 4. التحقق من وجود جلسة نشطة عند فتح الصفحة
+  //عند تحديث الصفحة
   useEffect(() => {
-    const activeSession = JSON.parse(localStorage.getItem("session_active"));
+    const activeSession = JSON.parse(localStorage.getItem("scssfoly"));
     if (activeSession) {
-      setCurrentUser(activeSession);
-      setIsLoggedIn(true);
+      setscssfoliy(activeSession);
+      setlogin(true);
     }
   }, []);
 
-  // --- واجهة لوحة التحكم بعد الدخول ---
-  if (isLoggedIn) {
-    return (
-      <div className="min-h-screen bg-slate-900 text-white font-sans" dir="rtl">
-        <nav className="bg-slate-800 border-b border-slate-700 p-4 flex justify-between items-center shadow-lg">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🎫</span>
-            <span className="font-bold text-xl">نظام حجز التذاكر الموزع</span>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition-all"
-          >
-            🚪 خروج
-          </button>
-        </nav>
-        <main className="p-10 text-center">
-          <div className="bg-slate-800 p-10 rounded-3xl border border-slate-700 shadow-2xl inline-block">
-            <h2 className="text-3xl font-bold mb-4 text-blue-400">
-              أهلاً بك يا {currentUser.name}!
-            </h2>
-            <p className="text-slate-400">
-              لقد سجلت دخولك بنجاح باستخدام بريدك: {currentUser.email}
-            </p>
-            <div className="mt-8 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-500">
-              ✅ الحساب مفعل وجاهز لحجز التذاكر
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  // --- واجهات تسجيل الدخول وإنشاء الحساب ---
-  return (
-    <div
-      className="min-h-screen bg-slate-900 flex items-center justify-center p-4"
-      dir="rtl"
-    >
-      <div className="bg-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-md border border-slate-700">
-        <div className="text-center mb-8">
-          <span className="text-4xl bg-blue-500/20 p-4 rounded-full inline-block mb-4">
-            🎫
-          </span>
-          <h2 className="text-2xl font-bold text-white">
-            {view === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"}
-          </h2>
+  if (login) {
+    <main className="p-10 text-center">
+      <div className="bg-slate-800 p-10 rounded-3xl border border-slate-700 shadow-2xl inline-block">
+        <h2 className="text-3xl font-bold mb-4 text-blue-400">
+          أهلاً بك يا {scssfoliy.name}!
+        </h2>
+        <p className="text-slate-400">
+          لقد سجلت دخولك بنجاح باستخدام بريدك: {scssfoliy.email}
+        </p>
+        <div className="mt-8 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-500">
+          ✅ الحساب مفعل وجاهز
         </div>
-
+      </div>
+    </main>;
+  }
+  return (
+    <div className="flex flex-col justify-center items-center h-screen ">
+      <div className="w-72 h-auto rounded-xl  shadow-2xl ">
+        <h1 className="text-2xl mb-5 p-5">
+          {view === "login" ? "تسجيل الدخول " : "تسجيل الاشتراك"}{" "}
+        </h1>
         <form
-          onSubmit={view === "login" ? handleLogin : handleSignUp}
-          className="space-y-5"
+          className="flex flex-col px-5"
+          onSubmit={view === "login" ? hadellogin : hadeloutlogin}
         >
           {view === "signup" && (
-            <div>
-              <label className="text-slate-300 block mb-1 text-sm mr-1">
-                الاسم الكامل
+            <div className="">
+              <label className=" pb-3 text-sm" htmlFor="name">
+                الاسم الكامل*
               </label>
               <input
+                className="px-4 pl-10 py-2 mt-2  mb-5 border border-black border-solid rounded-lg"
+                id="name"
                 type="text"
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-                placeholder="أدخل اسمك"
+                placeholder="ادخل الاسم بالكامل"
+                value={forminput.nameinput}
                 onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
+                  setforminput({ ...forminput, nameinput: e.target.value })
                 }
               />
             </div>
           )}
-
-          <div>
-            <label className="text-slate-300 block mb-1 text-sm mr-1">
-              البريد الإلكتروني
-            </label>
-            <input
-              type="email"
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-              placeholder="name@company.com"
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-            />
-          </div>
-
-          <div>
-            <label className="text-slate-300 block mb-1 text-sm mr-1">
-              كلمة المرور
-            </label>
-            <input
-              type="password"
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-              placeholder="••••••••"
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
-            />
-          </div>
-
+          <label className=" pb-3 text-sm" htmlFor="email">
+            {" "}
+            البريد الاكتروني*{" "}
+          </label>
+          <input
+            className="px-4 py-2 w-auto  mb-5 border border-black border-solid rounded-lg"
+            id="email"
+            type="email"
+            placeholder="ادخل الايميل"
+            value={forminput.emailinput}
+            onChange={(e) =>
+              setforminput({ ...forminput, emailinput: e.target.value })
+            }
+          />{" "}
+          <label className=" pb-3 text-sm" htmlFor="password">
+            {" "}
+            كلمة المرور*
+          </label>
+          <input
+            className="px-4 py-2 w-auto  mb-2 border border-black border-solid rounded-lg"
+            id="password"
+            type="password"
+            placeholder="......."
+            value={forminput.passwordinput}
+            onChange={(e) =>
+              setforminput({ ...forminput, passwordinput: e.target.value })
+            }
+          />
           {error && (
             <p className="text-red-400 text-sm text-center font-bold">
               {error}
             </p>
           )}
-
-          <button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg"
-          >
-            {view === "login" ? "دخول" : "تسجيل"}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
+          <div className="flex justify-between mb-10 text-sm">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                className="w-4 h-4 accent-red-600 cursor-pointer"
+              />
+              <span>تذكرني</span>
+            </label>
+            <a href="#" className="text-red-600 underline hover:text-red-900">
+              {" "}
+              نسيت كلمة المرور؟
+            </a>
+          </div>
           <button
             onClick={() => {
-              setView(view === "login" ? "signup" : "login");
-              setError("");
+              if (view === "login" && error === "") {
+                setview("signup");
+              } else if (error === "") {
+                setview("login");
+              }
             }}
-            className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-all"
+            className="px-4 py-2 w-auto bg-cyan-800 mb-3 border border-black border-solid rounded-lg"
           >
-            {view === "login"
-              ? "ليس لديك حساب؟ أنشئ حساباً الآن"
-              : "لديك حساب بالفعل؟ سجل دخولك"}
+            {view === "login" ? " دخول" : "تسجيل"}
           </button>
-        </div>
+          <div className=" flex justify-center items-center  text-sm mb-5">
+            {view === "login" ? (
+              <p>
+                ليس لديك حساب ؟{" "}
+                <a
+                  onClick={() => setview("signup")}
+                  className="underline hover:text-blue-700"
+                  href="#"
+                >
+                  انشئ حساباً الان{" "}
+                </a>
+              </p>
+            ) : (
+              <p>
+                لديك حساب بالفعل؟{" "}
+                <a
+                  onClick={() => setview("login")}
+                  className="underline hover:text-blue-700"
+                  href="#"
+                >
+                  سجل الدخول{" "}
+                </a>
+              </p>
+            )}
+          </div>
+        </form>
       </div>
     </div>
   );
 };
-
 export default Input;
